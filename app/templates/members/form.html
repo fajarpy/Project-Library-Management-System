@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Member' if member else 'Tambah Member' }}{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="eyebrow">Admin Panel</div>
+  <h1>{{ 'Edit Member' if member else 'Tambah Member Baru' }}</h1>
+</div>
+
+<div class="page-card">
+  {% if member %}
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;padding:16px;background:var(--ocean-50);border-radius:var(--radius-sm);">
+    <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#1D6FD8,#0A2540);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;">
+      {{ member.full_name[0].upper() }}
+    </div>
+    <div>
+      <div style="font-weight:600;color:#0F172A;">{{ member.full_name }}</div>
+      <div style="font-size:.82rem;color:#64748B;">{{ member.email }} · {{ member.member_type|capitalize }}</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <form method="POST">
+    <div class="form-group">
+      <label>Nama Lengkap <span style="color:#EF4444;">*</span></label>
+      <input type="text" name="full_name" class="form-control" value="{{ member.full_name if member else '' }}" required>
+    </div>
+
+    {% if not member %}
+    <div class="form-group">
+      <label>Email <span style="color:#EF4444;">*</span></label>
+      <input type="email" name="email" class="form-control" required>
+    </div>
+
+    <div class="form-group">
+      <label>Password <span style="color:#EF4444;">*</span></label>
+      <input type="password" name="password" class="form-control" required>
+    </div>
+
+    <div class="form-group">
+      <label>Tipe Member</label>
+      <select name="member_type" class="form-control">
+        <option value="regular">Regular</option>
+        <option value="premium">Premium</option>
+      </select>
+    </div>
+    {% else %}
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" class="form-control" value="{{ member.email }}" disabled>
+    </div>
+    <div class="form-group">
+      <label>Tipe Member</label>
+      <input type="text" class="form-control" value="{{ member.member_type|capitalize }}" disabled>
+    </div>
+    {% endif %}
+
+    <div class="form-group">
+      <label>Role</label>
+      <select name="role" class="form-control">
+        <option value="member" {{ 'selected' if member and member.role == 'member' }}>Member</option>
+        <option value="admin"  {{ 'selected' if member and member.role == 'admin' }}>Admin</option>
+      </select>
+    </div>
+
+    <div class="divider"></div>
+    <div class="btn-group">
+      <button type="submit" class="btn btn-primary">💾 Simpan</button>
+      <a href="{{ url_for('member.list_members') }}" class="btn btn-outline">Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

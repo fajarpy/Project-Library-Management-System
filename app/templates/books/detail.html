@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="eyebrow">Katalog Item</div>
+  <h1>Detail Item</h1>
+</div>
+
+<div class="page-card" style="max-width:720px;">
+  <div style="display:flex;align-items:flex-start;gap:18px;margin-bottom:24px;">
+    <div class="item-icon {{ item.item_type }}" style="width:52px;height:52px;border-radius:14px;font-size:1.6rem;flex-shrink:0;">
+      {% if item.item_type == 'book' %}📘{% elif item.item_type == 'journal' %}📰{% else %}📜{% endif %}
+    </div>
+    <div>
+      <h2 style="font-size:1.35rem;margin-bottom:4px;">{{ item.title }}</h2>
+      <span class="badge {% if item.item_type == 'book' %}badge-blue{% elif item.item_type == 'journal' %}badge-teal{% else %}badge-amber{% endif %}">
+        {{ item.item_type | capitalize }}
+      </span>
+    </div>
+  </div>
+
+  <table class="detail-table">
+    <tr><th>Penulis</th><td>{{ item.author }}</td></tr>
+    <tr><th>Kategori</th><td>{{ item.category or '—' }}</td></tr>
+    <tr>
+      <th>Stok</th>
+      <td><span class="badge {{ 'badge-green' if item.stock > 0 else 'badge-red' }}">{{ item.stock }} tersedia</span></td>
+    </tr>
+    <tr>
+      <th>Durasi Pinjam</th>
+      <td><strong>{{ item.get_borrow_duration() }} hari</strong></td>
+    </tr>
+    <tr>
+      <th>Denda Keterlambatan</th>
+      <td><strong>Rp {{ '{:,.0f}'.format(item.get_late_fee_per_day()) }}</strong> / hari</td>
+    </tr>
+    {% if item.item_type == 'book' %}
+    <tr><th>ISBN</th><td>{{ item.isbn or '—' }}</td></tr>
+    <tr><th>Penerbit</th><td>{{ item.publisher or '—' }}</td></tr>
+    {% elif item.item_type == 'journal' %}
+    <tr><th>Nomor Edisi</th><td>{{ item.issue_number or '—' }}</td></tr>
+    <tr><th>Tahun Terbit</th><td>{{ item.publish_year or '—' }}</td></tr>
+    {% elif item.item_type == 'thesis' %}
+    <tr><th>Universitas</th><td>{{ item.university or '—' }}</td></tr>
+    <tr><th>Tahun</th><td>{{ item.year or '—' }}</td></tr>
+    {% endif %}
+  </table>
+
+  <div class="divider"></div>
+  <div class="btn-group">
+    <a href="{{ url_for('borrow.create_borrow') }}" class="btn btn-primary">🔄 Pinjam Item Ini</a>
+    <a href="{{ url_for('book.edit_book', item_id=item.id) }}" class="btn btn-warning">✏️ Edit</a>
+    <a href="{{ url_for('book.list_books') }}" class="btn btn-outline">← Kembali</a>
+  </div>
+</div>
+{% endblock %}

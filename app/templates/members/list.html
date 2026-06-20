@@ -1,0 +1,113 @@
+{% extends "base.html" %} {% block title %}Kelola Member{% endblock %} {% block
+content %}
+
+<div class="page-header">
+  <div class="eyebrow">Admin Panel</div>
+  <h1>Kelola Member</h1>
+  <p class="desc">Daftar seluruh member yang terdaftar di sistem</p>
+
+  <a
+    href="{{ url_for('member.create_member') }}"
+    class="btn btn-primary"
+    style="margin-top: 12px; display: inline-block"
+  >
+    + Tambah Member Baru
+  </a>
+</div>
+
+<div class="table-wrap">
+  <div class="table-scroll">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Member</th>
+          <th>Tipe</th>
+          <th>Role</th>
+          <th style="text-align: center">Maks. Pinjam</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in members %}
+        <tr>
+          <td>
+            <div style="display: flex; align-items: center; gap: 10px">
+              <div
+                style="
+                  width: 36px;
+                  height: 36px;
+                  border-radius: 50%;
+                  background: linear-gradient(135deg, #1d6fd8, #0a2540);
+                  color: #fff;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-weight: 700;
+                  font-size: 0.9rem;
+                  flex-shrink: 0;
+                "
+              >
+                {{ m.full_name[0].upper() }}
+              </div>
+              <div>
+                <div style="font-weight: 600">{{ m.full_name }}</div>
+                <div style="font-size: 0.78rem; color: #94a3b8">
+                  {{ m.email }}
+                </div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span
+              class="badge {{ 'badge-teal' if m.member_type == 'premium' else 'badge-gray' }}"
+            >
+              {{ m.member_type | capitalize }}
+            </span>
+          </td>
+          <td>
+            <span
+              class="badge {{ 'badge-dark' if m.role == 'admin' else 'badge-blue' }}"
+            >
+              {{ m.role | capitalize }}
+            </span>
+          </td>
+          <td style="text-align: center; font-weight: 600; color: #1d6fd8">
+            {{ m.get_max_borrow_limit() }} item
+          </td>
+          <td>
+            <div class="btn-group">
+              <a
+                href="{{ url_for('member.edit_member', member_id=m.id) }}"
+                class="btn btn-warning btn-sm"
+                >✏️ Edit</a
+              >
+              {% if m.id != current_user.id %}
+              <form
+                method="POST"
+                action="{{ url_for('member.delete_member', member_id=m.id) }}"
+                onsubmit="return confirm('Hapus member {{ m.full_name }}?');"
+                style="margin: 0"
+              >
+                <button type="submit" class="btn btn-danger btn-sm">
+                  Hapus
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5">
+            <div class="tbl-empty">
+              <div class="emo">👥</div>
+              <div>Belum ada member terdaftar.</div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

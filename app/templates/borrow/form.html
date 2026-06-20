@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Pinjam Item{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="eyebrow">Peminjaman</div>
+  <h1>Pinjam Item</h1>
+  <p class="desc">Pilih item yang ingin Anda pinjam dari daftar tersedia</p>
+</div>
+
+<div class="page-card">
+  <div style="background:var(--ocean-50);border:1px solid var(--ocean-100);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:22px;font-size:.875rem;color:#1D6FD8;">
+    ℹ️ Batas pinjam Anda: <strong>{{ current_user.get_max_borrow_limit() }} item</strong> aktif sekaligus
+    (Member <strong>{{ current_user.member_type | capitalize }}</strong>)
+  </div>
+
+  {% if items %}
+  <form method="POST">
+    <div class="form-group">
+      <label>Pilih Item yang Ingin Dipinjam <span style="color:#EF4444;">*</span></label>
+      <select name="item_id" class="form-control" required>
+        <option value="">— Pilih item —</option>
+        {% for item in items %}
+        <option value="{{ item.id }}">
+          {% if item.item_type == 'book' %}📘{% elif item.item_type == 'journal' %}📰{% else %}📜{% endif %}
+          {{ item.title }} · {{ item.author }}
+          · Stok: {{ item.stock }}
+          · Durasi: {{ item.get_borrow_duration() }} hari
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="divider"></div>
+    <div class="btn-group">
+      <button type="submit" class="btn btn-primary">🔄 Pinjam Sekarang</button>
+      <a href="{{ url_for('borrow.list_borrows') }}" class="btn btn-outline">Batal</a>
+    </div>
+  </form>
+  {% else %}
+  <div style="text-align:center;padding:32px 0;color:#64748B;">
+    <div style="font-size:2.5rem;margin-bottom:10px;">📭</div>
+    <div>Tidak ada item yang tersedia untuk dipinjam saat ini.</div>
+    <a href="{{ url_for('book.list_books') }}" class="btn btn-outline" style="margin-top:14px;">Lihat Katalog</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

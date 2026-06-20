@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="eyebrow">Selamat datang kembali</div>
+  <h1>{{ current_user.full_name }}</h1>
+  <p class="desc">
+    {% if current_user.role == 'admin' %}
+      Anda login sebagai Administrator · Kelola seluruh sistem perpustakaan dari sini.
+    {% else %}
+      Member {{ current_user.member_type | capitalize }} · Batas pinjam: {{ stats.my_borrow_limit }} item
+    {% endif %}
+  </p>
+</div>
+
+<!-- STAT CARDS -->
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="label">Total Item</div>
+    <div class="value">{{ stats.total_items }}</div>
+    <div class="bg-icon">📚</div>
+  </div>
+  <div class="stat-card teal">
+    <div class="label">Dipinjam Aktif</div>
+    <div class="value">{{ stats.active_borrows }}</div>
+    <div class="bg-icon">🔄</div>
+  </div>
+  <div class="stat-card red">
+    <div class="label">Overdue</div>
+    <div class="value {{ 'danger' if stats.overdue_count > 0 }}">{{ stats.overdue_count }}</div>
+    <div class="bg-icon">⚠️</div>
+  </div>
+  {% if current_user.role == 'admin' %}
+  <div class="stat-card amber">
+    <div class="label">Total Member</div>
+    <div class="value">{{ stats.total_members }}</div>
+    <div class="bg-icon">👥</div>
+  </div>
+  {% else %}
+  <div class="stat-card amber">
+    <div class="label">Pinjaman Saya</div>
+    <div class="value">{{ stats.my_active_borrows }}<span style="font-size:1.2rem;opacity:.5;">/{{ stats.my_borrow_limit }}</span></div>
+    <div class="bg-icon">📋</div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- QUICK ACTIONS -->
+<div class="card" style="margin-bottom:24px;">
+  <div class="card-body">
+    <div style="font-size:.78rem;font-weight:600;color:#64748B;text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;">Aksi Cepat</div>
+    <div class="btn-group">
+      <a href="{{ url_for('book.list_books') }}" class="btn btn-primary">📖 Lihat Katalog</a>
+      <a href="{{ url_for('borrow.create_borrow') }}" class="btn btn-success">➕ Pinjam Item</a>
+      <a href="{{ url_for('borrow.list_borrows') }}" class="btn btn-outline">🔄 Riwayat Pinjam</a>
+      {% if current_user.role == 'admin' %}
+      <a href="{{ url_for('book.create_book') }}" class="btn btn-outline">📦 Tambah Item</a>
+      <a href="{{ url_for('member.list_members') }}" class="btn btn-outline">👥 Kelola Member</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if stats.overdue_count > 0 %}
+<div class="flash flash-warning">
+  ⚠️ Terdapat <strong>{{ stats.overdue_count }} item</strong> yang melewati batas waktu pengembalian.
+  <a href="{{ url_for('borrow.list_borrows') }}" style="color:#92400E;font-weight:600;margin-left:8px;">Lihat detail →</a>
+</div>
+{% endif %}
+
+{% endblock %}

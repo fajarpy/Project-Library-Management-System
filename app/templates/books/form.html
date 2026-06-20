@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if item else 'Tambah' }} Item{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="eyebrow">Katalog Item</div>
+  <h1>{{ 'Edit Item' if item else 'Tambah Item Baru' }}</h1>
+  <p class="desc">Isi detail item perpustakaan di bawah ini</p>
+</div>
+
+<div class="page-card">
+  <form method="POST" id="itemForm">
+
+    {% if not item %}
+    <div class="form-group">
+      <label>Tipe Item</label>
+      <select name="item_type" id="item_type" class="form-control" onchange="toggleFields()">
+        <option value="book"    {{ 'selected' if form_data and form_data.item_type == 'book' }}>📘 Book</option>
+        <option value="journal" {{ 'selected' if form_data and form_data.item_type == 'journal' }}>📰 Journal</option>
+        <option value="thesis"  {{ 'selected' if form_data and form_data.item_type == 'thesis' }}>📜 Thesis / Skripsi</option>
+      </select>
+    </div>
+    <div class="divider"></div>
+    {% endif %}
+
+    <div class="form-group">
+      <label>Judul <span style="color:#EF4444;">*</span></label>
+      <input type="text" name="title" class="form-control" placeholder="Judul lengkap item"
+             value="{{ item.title if item else (form_data.title if form_data else '') }}" required>
+    </div>
+    <div class="form-group">
+      <label>Penulis / Author <span style="color:#EF4444;">*</span></label>
+      <input type="text" name="author" class="form-control" placeholder="Nama penulis"
+             value="{{ item.author if item else (form_data.author if form_data else '') }}" required>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+      <div class="form-group">
+        <label>Kategori</label>
+        <input type="text" name="category" class="form-control" placeholder="cth: Programming"
+               value="{{ item.category if item else (form_data.category if form_data else '') }}">
+      </div>
+      <div class="form-group">
+        <label>Stok <span style="color:#EF4444;">*</span></label>
+        <input type="number" name="stock" min="0" class="form-control"
+               value="{{ item.stock if item else (form_data.stock if form_data else 1) }}" required>
+      </div>
+    </div>
+
+    {% if not item %}
+    <!-- BOOK FIELDS -->
+    <div id="book-fields" class="extra-fields">
+      <div class="divider"></div>
+      <p style="font-size:.8rem;font-weight:600;color:#64748B;margin-bottom:14px;text-transform:uppercase;letter-spacing:.06em;">Detail Buku</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="form-group">
+          <label>ISBN</label>
+          <input type="text" name="isbn" class="form-control" placeholder="978-xxx-xxx-xxx-x">
+        </div>
+        <div class="form-group">
+          <label>Penerbit</label>
+          <input type="text" name="publisher" class="form-control" placeholder="Nama penerbit">
+        </div>
+      </div>
+    </div>
+    <!-- JOURNAL FIELDS -->
+    <div id="journal-fields" class="extra-fields" style="display:none;">
+      <div class="divider"></div>
+      <p style="font-size:.8rem;font-weight:600;color:#64748B;margin-bottom:14px;text-transform:uppercase;letter-spacing:.06em;">Detail Jurnal</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="form-group">
+          <label>Nomor Edisi</label>
+          <input type="text" name="issue_number" class="form-control" placeholder="cth: Vol. 5">
+        </div>
+        <div class="form-group">
+          <label>Tahun Terbit</label>
+          <input type="number" name="publish_year" class="form-control" placeholder="2025">
+        </div>
+      </div>
+    </div>
+    <!-- THESIS FIELDS -->
+    <div id="thesis-fields" class="extra-fields" style="display:none;">
+      <div class="divider"></div>
+      <p style="font-size:.8rem;font-weight:600;color:#64748B;margin-bottom:14px;text-transform:uppercase;letter-spacing:.06em;">Detail Skripsi / Tesis</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="form-group">
+          <label>Universitas</label>
+          <input type="text" name="university" class="form-control" placeholder="Nama universitas">
+        </div>
+        <div class="form-group">
+          <label>Tahun</label>
+          <input type="number" name="year" class="form-control" placeholder="2024">
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="divider"></div>
+    <div class="btn-group">
+      <button type="submit" class="btn btn-primary">
+        {{ '💾 Simpan Perubahan' if item else '➕ Tambah Item' }}
+      </button>
+      <a href="{{ url_for('book.list_books') }}" class="btn btn-outline">Batal</a>
+    </div>
+  </form>
+</div>
+
+{% if not item %}
+<script>
+function toggleFields(){
+  var t=document.getElementById('item_type').value;
+  document.getElementById('book-fields').style.display    = t==='book'    ? 'block' : 'none';
+  document.getElementById('journal-fields').style.display = t==='journal' ? 'block' : 'none';
+  document.getElementById('thesis-fields').style.display  = t==='thesis'  ? 'block' : 'none';
+}
+toggleFields();
+</script>
+{% endif %}
+{% endblock %}

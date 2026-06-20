@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#071B2F" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <title>{% block title %}Library System{% endblock %} — LibraryApp</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    {% if current_user.is_authenticated %}
+
+    <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+    <div class="topbar">
+      <button
+        class="topbar-toggle"
+        onclick="openSidebar()"
+        aria-label="Buka menu"
+      >
+        ☰
+      </button>
+      <span class="topbar-brand">📚 LibraryApp</span>
+      <div style="width: 40px"></div>
+    </div>
+
+    <div class="app-shell">
+      <nav class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+          <div class="mark">📚</div>
+          <div class="t">
+            <strong>LibraryApp</strong>
+            <span>Sistem Perpustakaan</span>
+          </div>
+        </div>
+
+        <div class="nav-label">Utama</div>
+        <a
+          href="{{ url_for('dashboard.index') }}"
+          class="nav-item {% if request.endpoint == 'dashboard.index' %}active{% endif %}"
+        >
+          <span class="ni">🏠</span> Dashboard
+        </a>
+        <a
+          href="{{ url_for('book.list_books') }}"
+          class="nav-item {% if request.endpoint and 'book.' in request.endpoint %}active{% endif %}"
+        >
+          <span class="ni">📖</span> Katalog Item
+        </a>
+        <a
+          href="{{ url_for('borrow.list_borrows') }}"
+          class="nav-item {% if request.endpoint and 'borrow.' in request.endpoint %}active{% endif %}"
+        >
+          <span class="ni">🔄</span> Peminjaman
+        </a>
+        {% if current_user.role == 'admin' %}
+        <div class="nav-label">Admin</div>
+        <a
+          href="{{ url_for('member.list_members') }}"
+          class="nav-item {% if request.endpoint and 'member.' in request.endpoint %}active{% endif %}"
+        >
+          <span class="ni">👥</span> Kelola Member
+        </a>
+        {% endif %}
+
+        <div class="sidebar-footer">
+          <div class="user-chip">
+            <div class="avatar">{{ current_user.full_name[0].upper() }}</div>
+            <div class="info">
+              <div class="name">{{ current_user.full_name }}</div>
+              <div class="role">
+                {{ (current_user.member_type or 'admin') | capitalize }} · {{
+                current_user.role }}
+              </div>
+            </div>
+          </div>
+          <a href="{{ url_for('auth.logout') }}" class="btn-logout">
+            <span>🚪</span> Keluar
+          </a>
+        </div>
+      </nav>
+
+      <div class="main-wrap">
+        {% with messages = get_flashed_messages(with_categories=true) %} {% if
+        messages %}
+        <div class="flash-zone">
+          {% for category, message in messages %}
+          <div
+            class="flash flash-{{ category }} alert alert-{{ 'success' if category == 'success' else 'danger' if category == 'danger' else 'warning' if category == 'warning' else 'info' }} alert-dismissible fade show"
+            role="alert"
+            style="margin-bottom: 10px"
+          >
+            <span
+              >{% if category == 'success' %}✅{% elif category == 'danger'
+              %}❌{% elif category == 'warning' %}⚠️{% else %}ℹ️{% endif
+              %}</span
+            >
+            {{ message }}
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="alert"
+              aria-label="Close"
+            ></button>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %} {% endwith %}
+        <div class="main-content">{% block content %}{% endblock %}</div>
+      </div>
+    </div>
+
+    {% else %}
+
+    <div class="auth-body">
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %}
+      <div
+        style="
+          position: fixed;
+          top: 20px;
+          right: 20px;
+          z-index: 9999;
+          max-width: 340px;
+        "
+      >
+        {% for category, message in messages %}
+        <div
+          class="flash flash-{{ category }} alert alert-{{ 'success' if category == 'success' else 'danger' if category == 'danger' else 'warning' if category == 'warning' else 'info' }} alert-dismissible fade show"
+          role="alert"
+          style="margin-bottom: 8px"
+        >
+          <span
+            >{% if category == 'success' %}✅{% elif category == 'danger' %}❌{%
+            elif category == 'warning' %}⚠️{% else %}ℹ️{% endif %}</span
+          >
+          {{ message }}
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="alert"
+            aria-label="Close"
+          ></button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %} {% endwith %} {% block auth_content %}{% endblock %}
+    </div>
+
+    {% endif %}
+
+    <script>
+      function openSidebar() {
+        document.getElementById("sidebar").classList.add("open");
+        document.getElementById("overlay").classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+      function closeSidebar() {
+        var s = document.getElementById("sidebar");
+        var o = document.getElementById("overlay");
+        if (s) s.classList.remove("open");
+        if (o) o.classList.remove("open");
+        document.body.style.overflow = "";
+      }
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeSidebar();
+      });
+    </script>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz"
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

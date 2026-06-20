@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Daftar Akun{% endblock %}
+{% block auth_content %}
+<div class="auth-card" style="max-width:460px;">
+  <div class="auth-brand">
+    <div class="mark">📚</div>
+    <div>
+      <div class="brand-name">LibraryApp</div>
+      <div class="brand-sub">Buat akun baru</div>
+    </div>
+  </div>
+
+  <h2>Daftar Akun</h2>
+  <p class="subtitle">Isi data di bawah untuk membuat akun member baru</p>
+
+  <form method="POST" autocomplete="off">
+    <div class="form-group">
+      <label>Nama Lengkap</label>
+      <input type="text" name="full_name" class="form-control"
+             placeholder="Masukkan nama lengkap" value="{{ full_name or '' }}" required>
+    </div>
+    <div class="form-group">
+      <label>Alamat Email</label>
+      <input type="email" name="email" class="form-control"
+             placeholder="nama@email.com" value="{{ email or '' }}" required>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" name="password" class="form-control"
+             placeholder="Minimal 6 karakter" required>
+    </div>
+    <div class="form-group">
+      <label>Konfirmasi Password</label>
+      <input type="password" name="confirm_password" class="form-control"
+             placeholder="Ulangi password" required>
+    </div>
+    <div class="form-group">
+      <label>Tipe Member</label>
+      <select name="member_type" class="form-control">
+        <option value="regular" {{ 'selected' if member_type == 'regular' else '' }}>
+          Regular Member — maks. 2 item pinjam
+        </option>
+        <option value="premium" {{ 'selected' if member_type == 'premium' else '' }}>
+          Premium Member — maks. 5 item pinjam
+        </option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">
+      ✅ Buat Akun
+    </button>
+  </form>
+
+  <div style="text-align:center;margin-top:20px;font-size:.875rem;color:#64748B;">
+    Sudah punya akun?
+    <a href="{{ url_for('auth.login') }}" style="color:#1D6FD8;font-weight:600;">Masuk di sini</a>
+  </div>
+</div>
+{% endblock %}

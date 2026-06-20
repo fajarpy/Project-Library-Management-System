@@ -1,0 +1,170 @@
+{% extends "base.html" %} {% block title %}Peminjaman{% endblock %} {% block
+content %}
+
+<div class="page-header">
+  <div class="eyebrow">Manajemen Pinjam</div>
+  <h1>Riwayat Peminjaman</h1>
+  <p class="desc">
+    {% if current_user.role == 'admin' %}Semua riwayat peminjaman seluruh
+    member{% else %}Riwayat peminjaman Anda{% endif %}
+  </p>
+</div>
+
+<div class="table-wrap">
+  <div
+    style="
+      padding: 16px 22px;
+      background: var(--ocean-50);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      display: flex;
+      justify-content: flex-end;
+    "
+  >
+    <a
+      href="{{ url_for('borrow.create_borrow') }}"
+      class="btn btn-success btn-sm"
+      >➕ Pinjam Item Baru</a
+    >
+  </div>
+  <div class="table-scroll">
+    <table class="tbl">
+      <thead>
+        <tr>
+          {% if current_user.role == 'admin' %}
+          <th>Member</th>
+          {% endif %}
+          <th>Item</th>
+          <th>Tgl Pinjam</th>
+          <th>Jatuh Tempo</th>
+          <th>Dikembalikan</th>
+          <th style="text-align: center">Status</th>
+          <th>Denda</th>
+          <th style="text-align: center">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr
+          class="{{ 'overdue' if r.status == 'borrowed' and r.is_overdue() }}"
+        >
+          {% if current_user.role == 'admin' %}
+          <td>
+            <div style="font-weight: 500">{{ r.member.full_name }}</div>
+            <div style="font-size: 0.75rem; color: #94a3b8">
+              {{ r.member.member_type }}
+            </div>
+          </td>
+          {% endif %}
+          <td>
+            <div style="display: flex; align-items: center; gap: 8px">
+              <div
+                class="item-icon {{ r.item.item_type }}"
+                style="
+                  width: 28px;
+                  height: 28px;
+                  border-radius: 7px;
+                  font-size: 0.75rem;
+                "
+              >
+                {% if r.item.item_type == 'book' %}📘{% elif r.item.item_type ==
+                'journal' %}📰{% else %}📜{% endif %}
+              </div>
+              <div style="font-weight: 500">{{ r.item.title }}</div>
+            </div>
+          </td>
+          <td style="color: #64748b; font-size: 0.88rem">
+            {{ r.borrow_date.strftime('%d %b %Y') }}
+          </td>
+          <td
+            style="font-size:.88rem;{% if r.is_overdue() and r.status == 'borrowed' %}color:#EF4444;font-weight:600;{% endif %}"
+          >
+            {{ r.due_date.strftime('%d %b %Y') }} {% if r.is_overdue() and
+            r.status == 'borrowed' %}
+            <div style="font-size: 0.72rem; color: #ef4444">
+              Terlambat {{ (now - r.due_date).days if now else '' }} hari
+            </div>
+            {% endif %}
+          </td>
+          <td style="color: #64748b; font-size: 0.88rem">
+            {{ r.return_date.strftime('%d %b %Y') if r.return_date else '—' }}
+          </td>
+          <td style="text-align: center">
+            {% if r.status == 'returned' %}
+            <span class="badge badge-green">✅ Returned</span>
+            {% elif r.is_overdue() %}
+            <span class="badge badge-red">⚠️ Overdue</span>
+            {% else %}
+            <span class="badge badge-blue">📋 Borrowed</span>
+            {% endif %}
+          </td>
+          <td
+            style="font-size:.88rem;{% if r.fine_amount > 0 %}color:#EF4444;font-weight:600;{% endif %}"
+          >
+            {% if r.fine_amount > 0 %}Rp {{ '{:,.0f}'.format(r.fine_amount) }}{%
+            else %}—{% endif %}
+          </td>
+          <td>
+            <div
+              style="
+                display: flex;
+                gap: 6px;
+                align-items: center;
+                justify-content: center;
+                flex-wrap: wrap;
+              "
+            >
+              {% if r.status == 'borrowed' %} {# Tombol Download E-Book #}
+              <a
+                href="{{ url_for('borrow.download_ebook', record_id=r.id) }}"
+                class="btn btn-sm"
+                style="
+                  background: var(--ocean-600, #0284c7);
+                  color: #fff;
+                  border: none;
+                  display: inline-flex;
+                  align-items: center;
+                  gap: 4px;
+                  text-decoration: none;
+                "
+                title="Download E-Book"
+              >
+                ⬇️ Download
+              </a>
+              {# Tombol Kembalikan #}
+              <form
+                method="POST"
+                action="{{ url_for('borrow.return_item', record_id=r.id) }}"
+                onsubmit="return confirm('Kembalikan item ini?');"
+                style="margin: 0"
+              >
+                <button type="submit" class="btn btn-primary btn-sm">
+                  Kembalikan
+                </button>
+              </form>
+              {% else %}
+              <span style="font-size: 0.8rem; color: #94a3b8">—</span>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8">
+            <div class="tbl-empty">
+              <div class="emo">📋</div>
+              <div>Belum ada riwayat peminjaman.</div>
+              <a
+                href="{{ url_for('borrow.create_borrow') }}"
+                class="btn btn-primary btn-sm"
+                style="margin-top: 14px"
+                >➕ Pinjam Item</a
+              >
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
